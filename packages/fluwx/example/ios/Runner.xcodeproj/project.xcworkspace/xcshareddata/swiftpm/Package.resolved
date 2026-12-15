@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/JarvanMo/WechatOpenSDK-SPM",
       "state" : {
-        "revision" : "8175b246203fc5f70664588046e29675d914ac44",
-        "version" : "2.0.5"
+        "revision" : "84d7956e8c1a706a9c78bf99d6e1a2515096e367",
+        "version" : "2.1.0"
       }
     }
   ],

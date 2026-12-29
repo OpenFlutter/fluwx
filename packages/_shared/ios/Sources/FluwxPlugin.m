@@ -43,6 +43,7 @@ typedef void(^FluwxWXReqRunnable)(void);
 
 @implementation FluwxPlugin {
     FlutterMethodChannel *_channel;
+    __weak NSObject<FlutterPluginRegistrar> *_fluwxRegistrar;
     WechatAuthSDK *_qrauth;
     BOOL _isRunning;
     BOOL _attemptToResumeMsgFromWxFlag;
@@ -61,23 +62,22 @@ const NSString *description = @"description";
 
 BOOL handleOpenURLByFluwx = YES;
 
-NSObject <FlutterPluginRegistrar> *_fluwxRegistrar;
-
 + (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
-    _fluwxRegistrar = registrar;
     FlutterMethodChannel *channel =
             [FlutterMethodChannel methodChannelWithName:@"com.jarvanmo/fluwx"
                                         binaryMessenger:[registrar messenger]];
-    FluwxPlugin *instance = [[FluwxPlugin alloc] initWithChannel:channel];
+    FluwxPlugin *instance = [[FluwxPlugin alloc] initWithChannel:channel registrar:registrar];
     [registrar addApplicationDelegate:instance];
     [registrar addSceneDelegate:instance];
     [registrar addMethodCallDelegate:instance channel:channel];
 }
 
-- (instancetype)initWithChannel:(FlutterMethodChannel *)channel {
+- (instancetype)initWithChannel:(FlutterMethodChannel *)channel
+                     registrar:(NSObject<FlutterPluginRegistrar> *)registrar {
     self = [super init];
     if (self) {
         _channel = channel;
+        _fluwxRegistrar = registrar;
         _qrauth = [[WechatAuthSDK alloc] init];
         _qrauth.delegate = self;
         _isRunning = NO;
@@ -1500,7 +1500,13 @@ NSObject <FlutterPluginRegistrar> *_fluwxRegistrar;
 }
 
 - (void)handleAuthByPhoneLogin:(FlutterMethodCall *)call result:(FlutterResult)result {
-    UIViewController *vc = UIApplication.sharedApplication.keyWindow.rootViewController;
+    // Resolve the controller for the calling engine, which may attach after registration.
+    UIViewController *vc = _fluwxRegistrar.viewController;
+    if (vc == nil) {
+        result(@NO);
+        return;
+    }
+
     SendAuthReq *authReq = [[SendAuthReq alloc] init];
     authReq.scope = call.arguments[@"scope"];
     authReq.state = (call.arguments[@"state"] == (id) [NSNull null]) ? nil : call.arguments[@"state"];

@@ -36,7 +36,7 @@ let package = Package(
                 .linkedFramework("CoreGraphics"),
                 .linkedFramework("Security"),
                 .linkedFramework("WebKit"),
-                .unsafeFlags(["-ObjC", "-all_load"])
+                .unsafeFlags(["-ObjC"])
             ]
         )
     ]

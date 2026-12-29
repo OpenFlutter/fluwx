@@ -1,3 +1,6 @@
+# 6.0.8
+* Merge #783
+
 # 6.0.7
 * 通过 Swift Package Manager 将微信 iOS SDK 升级到 2.1.0（含支付版和无支付版）
 
